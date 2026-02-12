@@ -1,0 +1,233 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Super Rang O'yini PRO</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial;}
+body{
+background:linear-gradient(135deg,#d80505,#000000);
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+overflow:hidden;
+}
+
+.game{
+background:rgb(234, 231, 238);
+width:95%;
+max-width:520px;
+padding:25px;
+border-radius:25px;
+box-shadow:0 20px 40px rgba(0,0,0,0.2);
+text-align:center;
+animation:fade 1s ease;
+}
+
+h1{color:#6a1b9a;margin-bottom:10px;}
+
+.info{
+display:flex;
+justify-content:space-between;
+margin-bottom:10px;
+font-size:14px;
+}
+
+.target{
+font-size:22px;
+margin:15px 0;
+font-weight:bold;
+}
+
+.colors{
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:15px;
+}
+
+.box{
+height:100px;
+border-radius:20px;
+cursor:pointer;
+transition:0.3s;
+}
+
+.box:hover{
+transform:scale(1.07);
+}
+
+.result{
+margin-top:10px;
+font-weight:bold;
+height:24px;
+}
+
+.button{
+margin-top:10px;
+padding:8px 18px;
+border:none;
+border-radius:20px;
+background:#6a1b9a;
+color:white;
+cursor:pointer;
+display:none;
+}
+
+.stars{
+font-size:20px;
+color:gold;
+margin-top:5px;
+}
+
+@keyframes fade{
+from{opacity:0;transform:translateY(20px);}
+to{opacity:1;transform:translateY(0);}
+}
+</style>
+</head>
+<body>
+
+<div class="game">
+<h1>🎨 Super Rang O'yini</h1>
+
+<div class="info">
+<div>Ball: <span id="score">0</span></div>
+<div>Level: <span id="level">1</span></div>
+<div>Vaqt: <span id="time">20</span></div>
+</div>
+
+<div class="target">Toping: <span id="colorName"></span></div>
+
+<div class="colors" id="container"></div>
+
+<div class="result" id="result"></div>
+<div class="stars" id="stars"></div>
+
+<button class="button" id="restartBtn">Qayta Boshlash</button>
+</div>
+
+<script>
+
+var colors = [
+{name:"Qizil",code:"#ff4d4d"},
+{name:"Ko'k",code:"#4da6ff"},
+{name:"Yashil",code:"#4dff88"},
+{name:"Sariq",code:"#ffff66"},
+{name:"Pushti",code:"#ff99cc"},
+{name:"To'q sariq",code:"#ff944d"},
+{name:"Binafsha",code:"#b266ff"},
+{name:"Kulrang",code:"#cccccc"}
+];
+
+var score=0;
+var level=1;
+var time=20;
+var correct;
+var timer;
+
+var scoreEl=document.getElementById("score");
+var levelEl=document.getElementById("level");
+var timeEl=document.getElementById("time");
+var nameEl=document.getElementById("colorName");
+var container=document.getElementById("container");
+var resultEl=document.getElementById("result");
+var restartBtn=document.getElementById("restartBtn");
+var starsEl=document.getElementById("stars");
+
+/* SOUND */
+function beep(freq){
+var ctx=new (window.AudioContext||window.webkitAudioContext)();
+var osc=ctx.createOscillator();
+osc.type="sine";
+osc.frequency.value=freq;
+osc.connect(ctx.destination);
+osc.start();
+setTimeout(function(){osc.stop();},150);
+}
+
+/* START */
+function start(){
+score=0;
+level=1;
+time=20;
+scoreEl.innerHTML=score;
+levelEl.innerHTML=level;
+timeEl.innerHTML=time;
+restartBtn.style.display="none";
+starsEl.innerHTML="";
+next();
+timer=setInterval(update,1000);
+}
+
+/* TIMER */
+function update(){
+time--;
+timeEl.innerHTML=time;
+if(time<=0){
+clearInterval(timer);
+end();
+}
+}
+
+/* NEXT ROUND */
+function next(){
+container.innerHTML="";
+var randomIndex=Math.floor(Math.random()*colors.length);
+correct=colors[randomIndex];
+nameEl.innerHTML=correct.name;
+
+var totalBoxes=2+level;
+for(var i=0;i<totalBoxes;i++){
+var rand=colors[Math.floor(Math.random()*colors.length)];
+var box=document.createElement("div");
+box.className="box";
+box.style.background=rand.code;
+box.setAttribute("data",rand.name);
+box.onclick=check;
+container.appendChild(box);
+}
+}
+
+/* CHECK */
+function check(){
+var selected=this.getAttribute("data");
+if(selected==correct.name){
+score++;
+beep(600);
+resultEl.innerHTML="To'g'ri 👍";
+if(score%5==0){
+level++;
+levelEl.innerHTML=level;
+}
+}else{
+beep(200);
+resultEl.innerHTML="Xato ❌";
+}
+scoreEl.innerHTML=score;
+next();
+}
+/* END */
+function end(){
+resultEl.innerHTML="O'yin tugadi!";
+restartBtn.style.display="inline-block";
+if(score>15){starsEl.innerHTML="⭐⭐⭐";}
+else if(score>8){starsEl.innerHTML="⭐⭐";}
+else{starsEl.innerHTML="⭐";}
+}
+
+/* LOCAL RECORD */
+if(localStorage.getItem("best")){
+console.log("Best:",localStorage.getItem("best"));
+}
+
+restartBtn.onclick=start;
+start();
+
+</script>
+
+</body>
+</html>
